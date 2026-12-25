@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emberline: One touch. Light them all.</title>
+<meta name="description" content="A puzzle about light for Android. Turn the tiles, press Light, and set the whole board glowing in one chain.">
+<meta name="theme-color" content="#0c0f14">
+<link rel="canonical" href="https://plainbytestudios.github.io/emberline/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<!-- What WhatsApp and others show next to a link from a friend. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Emberline">
+<meta property="og:title" content="Can you light them all?">
+<meta property="og:description" content="Turn the tiles, press Light, and beat your friend's score on the same board.">
+<meta property="og:url" content="https://plainbytestudios.github.io/emberline/">
+<meta property="og:image" content="https://plainbytestudios.github.io/emberline/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The word Emberline beside a dark board on which a glowing line runs from tile to tile.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { color-scheme: dark; --text: #dce6ee; --quiet: #93a4b4; --amber: #ffc45c; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center;
+    padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+    font: 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
+    background:
+      radial-gradient(60rem 34rem at 20% -8%, rgba(255, 150, 70, .16), transparent 70%),
+      radial-gradient(52rem 40rem at 96% 62%, rgba(146, 106, 242, .20), transparent 70%),
+      radial-gradient(44rem 34rem at 8% 108%, rgba(84, 176, 252, .12), transparent 70%), #0c0f14;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { flex: 1; width: 100%; max-width: 30rem; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 1.5rem 0 2.5rem; }
+  [hidden] { display: none !important; }
+  .icon { width: 6.5rem; height: 6.5rem; border-radius: 1.55rem; margin: 0 auto 1.35rem; display: block; box-shadow: 0 1rem 3rem rgba(255, 130, 80, .28), 0 0 0 1px rgba(255, 255, 255, .08); }
+  h1 { font-size: 2.1rem; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; color: #fff; }
+  .name { font-family: "Newsreader Display", Newsreader, "Noto Serif", Georgia, serif; font-weight: 500; font-size: 3.2rem; letter-spacing: -.02em; }
+  .line { width: 11rem; height: 3px; margin: 1.1rem auto; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffc45c, #ff7c52, #ec5492, #926af2, #54b0fc, transparent); }
+  .lead { color: var(--quiet); font-size: 1.15rem; }
+  .stake { margin-top: .6rem; color: var(--text); font-size: 1.2rem; }
+  .stake b { color: var(--amber); font-weight: 600; }
+  .code {
+    margin: 1.6rem auto 0; padding: .7rem 1.4rem; display: inline-block; border-radius: 1.1rem; font-size: 1.9rem; font-weight: 600; letter-spacing: .09em; color: #fff;
+    font-variant-numeric: tabular-nums; background: rgba(5, 8, 11, .6); border: 1px solid rgba(255, 255, 255, .09); user-select: all; -webkit-user-select: all;
+  }
+  .buttons { display: grid; gap: .8rem; margin-top: 1.8rem; }
+  .button {
+    display: block; padding: 1.02rem 1.5rem; border-radius: 2rem; font-size: 1.15rem; font-weight: 600; text-decoration: none; transition: transform .12s ease, filter .12s ease;
+    color: var(--text); background: linear-gradient(#2c3743, #1d262f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 .6rem 1.4rem rgba(0, 0, 0, .35);
+  }
+  .button.gold { color: #3a2608; background: linear-gradient(#ffe07f, #ffb65a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 .5rem 2rem rgba(255, 176, 80, .32); }
+  .button:hover { filter: brightness(1.05); }
+  .button:active { transform: scale(.975); }
+  .button:focus-visible, a:focus-visible { outline: 3px solid #54b0fc; outline-offset: 3px; }
+  .hint { margin-top: 1.3rem; color: var(--quiet); font-size: .98rem; }
+  .screens { display: flex; gap: .9rem; margin: 2.3rem -1.25rem 0; padding: .1rem 1.25rem 1.6rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 1.25rem; scrollbar-width: none; }
+  .screens::-webkit-scrollbar { display: none; }
+  .screens img { flex: none; width: 11.4rem; height: auto; border-radius: 1.4rem; scroll-snap-align: start; box-shadow: 0 0 0 1px rgba(255, 255, 255, .13), 0 1rem 2rem rgba(0, 0, 0, .4); }
+  ul { list-style: none; padding: 0; margin: .9rem auto 0; width: max-content; max-width: 100%; display: grid; gap: .55rem; text-align: left; }
+  li::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: .16rem; margin-right: .7rem; vertical-align: .1em; background: var(--dot); box-shadow: 0 0 .7rem var(--dot); }
+  footer { color: var(--quiet); font-size: .92rem; text-align: center; }
+  footer a { color: inherit; text-underline-offset: .2em; white-space: nowrap; }
+  footer span { margin: 0 .35rem; opacity: .5; }
+  @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="challenge" hidden>
+    <img class="icon" src="icon.png" width="104" height="104" alt="">
+    <h1>A friend challenges you</h1>
+    <p class="stake" id="stake"></p>
+    <p class="code" id="code" aria-label="Your friend's code"></p>
+    <div class="buttons">
+      <a class="button gold" id="open" href="#">Open in Emberline</a>
+      <a class="button" id="get" href="#">Get the game on Google Play</a>
+    </div>
+    <p class="hint" id="hint">Same board, better score. You can also type the code in the game, under Friends.</p>
+  </section>
+
+  <section id="game">
+    <img class="icon" src="icon.png" width="104" height="104" alt="">
+    <h1 class="name">Emberline</h1>
+    <div class="line"></div>
+    <p class="lead">One touch. Light them all.</p>
+    <div class="buttons">
+      <a class="button gold" href="https://play.google.com/store/apps/details?id=com.plainbytestudios.emberline">Get it on Google Play</a>
+    </div>
+    <div class="screens" tabindex="0" role="group" aria-label="Pictures of the game">
+      <img src="screen-1.jpg" width="540" height="1080" alt="A beam of light races across a dark board and sets one tile after the other glowing.">
+      <img src="screen-2.jpg" width="540" height="1080" alt="A finished board: every tile glows in its own colour, with three stars and the score.">
+      <img src="screen-3.jpg" width="540" height="1080" loading="lazy" alt="The path of levels climbs through a world.">
+      <img src="screen-4.jpg" width="540" height="1080" loading="lazy" alt="A calendar in which every day that was lit is a star.">
+      <img src="screen-5.jpg" width="540" height="1080" loading="lazy" alt="Rush: a small board and a clock with the seconds that are left.">
+    </div>
+    <ul>
+      <li style="--dot:#ffc45c">60 levels in four worlds, all free to play</li>
+      <li style="--dot:#ff7c52">A new light every day</li>
+      <li style="--dot:#ec5492">Rush: 90 seconds on small boards</li>
+      <li style="--dot:#926af2">Challenge friends on the same board</li>
+      <li style="--dot:#54b0fc">Works without the internet</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <a href="https://plainbytestudios.github.io/">Plainbyte Studios</a><span>·</span><a href="https://plainbytestudios.github.io/emberline-privacy-policy/">Privacy</a><span>·</span><a href="https://plainbytestudios.github.io/emberline-privacy-policy/terms.html">Terms</a><span>·</span><a href="mailto:plainbytestudios@gmail.com">Contact</a>
+</footer>
+<script>
+  // Reads a friend's code out of the address, the same way as core/challenge_code.gd in the
+  // game. Everything happens on this page: nothing is stored and nothing is sent.
+  (function () {
+    "use strict";
+    var LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    var APP = "com.plainbytestudios.emberline";
+
+    function mix(value) {
+      var x = (value ^ 0x5BD1E995) >>> 0;
+      x = Math.imul(x ^ (x >>> 15), 0x2C1B3C6D) >>> 0;
+      x = Math.imul(x ^ (x >>> 12), 0x297A2D39) >>> 0;
+      return (x ^ (x >>> 15)) >>> 0;
+    }
+
+    function read(text) {
+      var clean = text.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+      if (clean.length !== 8) return null;
+      var high = 0, low = 0;
+      for (var i = 0; i < 8; i++) {
+        var place = LETTERS.indexOf(clean[i]);
+        if (place < 0) return null;
+        if (i < 5) high = high * 32 + place; else low = low * 32 + place;
+      }
+      var body = (high ^ (mix(low + 77) & 0x1FFFFFF)) >>> 0;
+      if ((mix(body) & 0x7FFF) !== low) return null;
+      var kind = body >>> 23, number = (body >>> 9) & 0x3FFF, points = (body >>> 1) & 255;
+      if (kind === 0 && (number < 1 || number > 60)) return null;
+      return { code: clean, kind: kind, number: number, score: kind === 3 ? points : points * 20, gift: (body & 1) === 1 };
+    }
+
+    function show(id, text) { document.getElementById(id).textContent = text; }
+
+    var wanted = /[?&]c=([^&#]*)/.exec(location.search);
+    var found = null;
+    try { found = wanted && read(decodeURIComponent(wanted[1])); } catch (broken) { /* not a code */ }
+    if (!found) return;
+
+    var board = ["Level " + found.number, "A Daily light", "Afterglow " + found.number, "A Rush"][found.kind];
+    var goal = document.createElement("b");
+    goal.textContent = found.kind === 3 ? found.score + (found.score === 1 ? " board" : " boards") : found.score.toLocaleString("en-US") + " points";
+    var stake = document.getElementById("stake");
+    stake.append(board + ", ", goal, " to beat" + (found.gift ? ", and a Hint as a gift" : ""));
+    show("code", found.code.slice(0, 4) + "-" + found.code.slice(4));
+
+    // Google Play keeps these words, so the board is still there after installing the game.
+    var words = encodeURIComponent("utm_source=friend&utm_medium=challenge&c=" + found.code);
+    var store = "https://play.google.com/store/apps/details?id=" + APP + "&referrer=" + words;
+    document.getElementById("get").href = store;
+    var open = document.getElementById("open");
+    if (/Android/i.test(navigator.userAgent)) {
+      open.href = "intent://c/" + found.code + "#Intent;scheme=emberline;package=" + APP + ";S.browser_fallback_url=" + encodeURIComponent(store) + ";end";
+    } else {
+      open.hidden = true;
+      show("hint", "Emberline is a game for Android. Open this page on your Android phone, or type the code in the game, under Friends.");
+    }
+    document.title = "A friend challenges you in Emberline";
+    document.getElementById("game").hidden = true;
+    document.getElementById("challenge").hidden = false;
+  })();
+</script>
+</body>
+</html>
