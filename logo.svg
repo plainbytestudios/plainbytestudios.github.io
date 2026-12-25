@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Plainbyte Studios</title>
+<defs><linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="43" y1="0" x2="470" y2="512"><stop offset="0" stop-color="#2A3245"/><stop offset="1" stop-color="#0D1017"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#ink)"/>
+<path fill="#F6F2E9" fill-rule="evenodd" d="M149 106h124a106 106 0 0 1 0 212h-124zM229 172v80h80v-80z"/>
+<path fill="#F2B04A" d="M149 336h80v80h-80z"/>
+</svg>
