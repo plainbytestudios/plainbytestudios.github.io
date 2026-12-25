@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.plainbytestudios.emberline",
+      "sha256_cert_fingerprints": [
+        "30:34:70:DA:24:E7:0A:B1:C2:E7:2A:02:FD:1F:9E:DA:8E:86:B3:91:C7:08:B7:D7:2C:C7:A6:B6:52:D7:CA:3B"
+      ]
+    }
+  }
+]
